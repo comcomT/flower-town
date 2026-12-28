@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리 반 꽃밭</title>
+<meta name="description" content="구구단을 맞힐 때마다 꽃이 피어요. 반 전체가 함께 키우는 꽃밭이에요.">
+<link rel="icon" href="art/tulip.webp">
+<link rel="preload" href="font/jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jua;src:url(font/jua.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Bagel;src:url(font/bagel.woff2) format("woff2");font-display:swap}
+:root{--blue:#3182F6;--ink:#22313F;--sub:#5B6B7B;--line:#E6EBF0;--soft:#F3F6F9;--yellow:#FFD43B;--green:#2BA84A}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-synthesis:none;font-family:Jua,Bagel,Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#A9D3E8;word-break:keep-all;line-height:1.45;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+#sky{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+.btn{min-height:60px;padding:0 28px;border-radius:20px;font-weight:800;font-size:21px;background:#fff;box-shadow:0 5px 0 rgba(0,40,70,.16);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,40,70,.16)}
+.btn.p{background:url(art/btn-green.webp) center/100% 100%;box-shadow:none;filter:drop-shadow(0 4px 3px rgba(60,50,20,.28))}
+.btn.y{background:url(art/btn-yellow.webp) center/100% 100%;box-shadow:none;filter:drop-shadow(0 4px 3px rgba(60,50,20,.28))}
+.btn.k{background:url(art/btn-pink.webp) center/100% 100%;box-shadow:none;filter:drop-shadow(0 4px 3px rgba(60,50,20,.28))}
+.btn.p:active,.btn.y:active,.btn.k:active{box-shadow:none;filter:none}
+.btn.g{background:var(--soft);box-shadow:none}
+.btn:disabled{opacity:.45;pointer-events:none}
+.card{background:rgba(255,255,255,.94);border-radius:28px;box-shadow:0 12px 36px rgba(20,60,90,.18)}
+/* 첫 화면 */
+#home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center}
+#home h1{font-size:clamp(44px,9vw,92px);font-weight:900;letter-spacing:-.05em;line-height:1.05;color:#fff;text-shadow:0 4px 0 #3E7B4A,0 10px 30px rgba(20,70,50,.45)}
+#home p{font-size:clamp(18px,2.4vw,24px);font-weight:700;background:rgba(255,255,255,.85);padding:8px 20px;border-radius:999px}
+#home .go{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
+#home .btn{min-height:84px;font-size:24px}
+#home .btn small{display:block;font-size:16px;font-weight:600;opacity:.85}
+#home .foot{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.lnk{font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 18px}
+/* 학생 */
+#play{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}
+#play>*{pointer-events:auto}
+.hud{position:absolute;left:12px;top:12px;padding:8px 18px;border-radius:18px;font-weight:800;font-size:clamp(17px,2.4vw,22px)}
+.hud small{display:block;font-size:16px;font-weight:600;color:var(--sub)}
+.quiz{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));height:54%;isolation:isolate;padding:var(--f);display:flex;flex-direction:column;align-items:center;gap:10px;--c:clamp(64px,9vmin,100px);--f:clamp(26px,3.9vmin,44px)}
+.quiz::before{content:"";position:absolute;inset:0;z-index:-1;border:var(--c) solid transparent;border-image:url(art/board.webp) 172 fill / var(--c) stretch;filter:drop-shadow(0 8px 14px rgba(40,50,20,.35))}
+.ask{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3.4vw,46px)}
+.qtext{font-size:clamp(56px,13vmin,120px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.petal{flex:none;text-align:center}
+.petal i{display:block;width:clamp(76px,14vmin,132px);aspect-ratio:1;margin:auto;background:url(art/petals.webp) 0 0/600% 100%;filter:drop-shadow(0 4px 4px rgba(70,50,20,.3))}
+.petal b{display:block;font-size:clamp(17px,2.5vmin,23px);color:#6B5A3E;font-weight:400;white-space:nowrap}
+.petal.pop i{animation:pop .35s}.petal.done i{animation:bloom .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{40%{transform:scale(1.15)}}@keyframes bloom{45%{transform:scale(1.4) rotate(40deg)}100%{transform:none}}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vmin,16px);width:min(980px,100%);padding:0 clamp(2px,1.6vw,40px) 4px}
+.ans button{height:clamp(74px,11.5vh,124px);background:url(art/btn-yellow.webp) center/100% 100%;font-size:clamp(38px,7vmin,62px);font-weight:900;font-variant-numeric:tabular-nums;filter:drop-shadow(0 5px 3px rgba(90,70,20,.3));transition:transform .08s}
+.ans button:active{transform:translateY(4px) scale(.98);filter:none}
+.ans button.ok{background-image:url(art/btn-green.webp)}
+.ans button.no{background-image:url(art/btn-pink.webp)}
+@media(max-aspect-ratio:11/10) and (min-height:760px){.ask{flex-direction:column;gap:4px}}
+@media(min-aspect-ratio:11/10){.ans{grid-template-columns:repeat(4,1fr)}.quiz{height:46%}}
+@media(max-height:480px) and (min-aspect-ratio:11/10){.quiz{left:46%;top:4px;bottom:4px;right:4px;height:auto;gap:4px}.ans{grid-template-columns:1fr 1fr}.ans button{height:25vh}.qtext{font-size:52px}.petal i{width:70px}}
+.quiz.ex>:not(.why){visibility:hidden}
+.why{position:absolute;inset:calc(var(--f)*.8);padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;z-index:5;overflow:auto}
+.why h2{font-size:clamp(26px,5vmin,44px);font-weight:900}.why h2 em{font-style:normal;color:var(--blue)}
+.why .sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:860px}
+.why .sets{width:100%}.why .sets span{white-space:nowrap;border:3px solid #C9A878;background:#FFFDF6;border-radius:14px;padding:4px 7px;line-height:1.15;font-size:0;text-align:center}
+.why .sets img{width:var(--a,28px);height:calc(var(--a,28px)*1.45);object-fit:contain;vertical-align:middle}
+.why .btn{min-width:200px;min-height:68px;flex:none}
+.net{position:absolute;right:12px;top:12px;padding:8px 14px;border-radius:14px;font-weight:700;font-size:16px;color:#B54708}
+/* TV */
+#tv{position:fixed;inset:0;pointer-events:none}
+#tv>*{pointer-events:auto;position:absolute}
+.score{left:2vw;top:2vw;padding:1.1vw 1.8vw;min-width:26vw}
+.score b{display:block;font-size:max(20px,1.7vw);color:var(--sub);font-weight:800}
+.score .big{font-size:max(40px,4.6vw);font-weight:900;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.score .big small{font-size:.45em;font-weight:800}
+.score p{font-size:max(17px,1.35vw);font-weight:700;color:var(--sub)}
+.bar{height:max(12px,1vw);border-radius:99px;background:var(--line);margin:.6vw 0;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#69DB7C,#2BA84A);transition:width .6s}
+.join{right:2vw;top:2vw;padding:1.1vw;text-align:center;width:max(170px,14vw)}
+.join svg{width:100%;display:block}.join b{font-size:max(26px,2.4vw);letter-spacing:.08em;font-weight:900}.join span{display:block;font-size:max(16px,1.1vw);font-weight:700;color:var(--sub)}
+.menu{left:2vw;bottom:2vw;display:flex;gap:10px;flex-wrap:wrap}.menu .btn{min-height:52px;font-size:18px;padding:0 20px;border-radius:16px;background:rgba(255,255,255,.94)}
+.opened{left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:all .5s cubic-bezier(.2,1.5,.4,1);padding:1.6vw 3.4vw;font-size:max(28px,3.6vw);font-weight:900;white-space:nowrap;pointer-events:none!important;z-index:6}
+.opened{display:flex;align-items:center;gap:.5em}.opened img{height:1.7em}
+.opened.on{opacity:1;transform:translate(-50%,-50%)}
+@media(max-width:700px){.join{top:auto;bottom:80px;right:12px;width:130px}.score{left:12px;top:12px;padding:12px 18px}.menu{left:12px;bottom:12px}.menu .btn{font-size:16px;padding:0 14px}}
+#home h1,.qtext,.ans button,.score .big,.join b,.bigcode,.opened,.why h2{font-family:Bagel,Jua,sans-serif;letter-spacing:0}
+.join b,.bigcode{letter-spacing:.06em}
+/* 창 */
+.modal{position:fixed;inset:0;background:rgba(15,40,60,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet{background:#fff;border-radius:32px;padding:30px;width:min(520px,100%);max-height:94vh;overflow:auto;position:relative}
+.sheet.w{width:min(860px,100%)}
+.sheet h2{font-size:28px;font-weight:900;letter-spacing:-.03em;padding-right:44px}.sheet h3{font-size:20px;margin-top:22px}
+.sheet p{font-size:17px;color:var(--sub);margin-top:6px}
+.sheet input{width:100%;height:68px;border-radius:20px;border:3px solid var(--line);font:400 28px Jua,Pretendard,sans-serif;text-align:center;margin-top:18px;outline:0;color:var(--ink)}
+.sheet input:focus{border-color:var(--blue)}
+.sheet .btn{width:100%;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{width:auto;flex:1;min-width:150px;font-size:18px;padding:0 14px}
+.x{position:absolute;right:18px;top:18px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:28px;line-height:1}
+.err{color:#D6336C!important;font-weight:700;min-height:26px}
+.dans{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px}.dans button{height:56px;border-radius:16px;background:var(--soft);font-weight:800;font-size:19px}.dans button.on{background:var(--blue);color:#fff}
+.heat{display:grid;grid-template-columns:44px repeat(9,1fr);gap:4px;margin-top:10px;font-size:16px;font-weight:700;text-align:center}.heat>*{padding:7px 0;border-radius:9px}.heat .c{background:var(--soft)}
+.hard{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hard span{background:#FFE3E3;color:#C92A2A;font-weight:800;font-size:20px;border-radius:14px;padding:8px 16px}
+.bigqr{width:min(56vh,100%);margin:14px auto 0}.bigcode{font-size:52px;font-weight:900;letter-spacing:.12em;text-align:center}
+@media(max-width:560px){.sheet{padding:24px 18px}.dans{grid-template-columns:repeat(4,1fr)}.heat{font-size:16px;grid-template-columns:34px repeat(9,1fr);gap:2px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<main id="home" hidden>
+  <h1>우리 반 꽃밭</h1>
+  <p>구구단을 맞히면 꽃잎이 모여 꽃이 피어요</p>
+  <div class="go">
+    <button class="btn p" id="hMine" hidden></button>
+    <button class="btn y" id="hJoin">반 코드로 들어가기</button>
+    <button class="btn k" id="hMake">선생님, 꽃밭 만들기</button>
+  </div>
+  <div class="foot"><button class="lnk" id="hSolo">혼자 해 보기</button><button class="lnk" id="hInfo">저장하는 정보 보기</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="hud card"><span id="pTotal"></span><small id="pMine"></small></div>
+  <div class="net card" id="pNet" hidden>다시 연결하고 있어요</div>
+  <section class="quiz"><div class="ask"><div class="petal" id="petal"><i></i><b></b></div><div class="qtext" id="q"></div></div><div class="ans" id="ans"></div>
+    <div class="why" id="why" hidden><h2 id="whyT"></h2><div class="sets" id="whyS"></div><button class="btn p" id="whyOk">알겠어요</button></div>
+  </section>
+</main>
+
+<main id="tv" hidden>
+  <div class="score card"><b id="tName"></b><div class="big"><span id="tTotal">0</span><small>송이</small></div><div class="bar"><i id="tBar"></i></div><p id="tNext"></p><p id="tToday"></p></div>
+  <div class="join card" id="tJoin"><div id="tQr"></div><b id="tCode"></b><span id="tWho"></span></div>
+  <div class="opened card" id="opened"></div>
+  <div class="menu" id="tMenu"><button class="btn" id="tBig">QR 크게 보기</button><button class="btn" id="tTeach">선생님 메뉴 열기</button><button class="btn" id="tFull">전체 화면으로 보기</button></div>
+</main>
+<div id="layer"></div>
+
+<script src="qr.js"></script>
+<script src="garden.js"></script>
+<script>
+(function(){
+  'use strict';
+  var PER = 5;   // ▼ 몇 문제를 맞히면 꽃 한 송이가 필까요? (한 마을은 1,200송이)
+  var KINDS = ['tulip','sunflower','cosmos','daisy','gerbera','poppy'];
+  function pic(n){ return '<img src="'+((window.GARDEN_ART||{})[n]||'art/'+n+'.webp')+'" alt="">'; }
+  var $ = function(s){ return document.querySelector(s); }, qs = new URLSearchParams(location.search);
+  var box = { get:function(k){ try{ return localStorage.getItem('ft-'+k); }catch(e){ return null; } }, set:function(k,v){ try{ v===null ? localStorage.removeItem('ft-'+k) : localStorage.setItem('ft-'+k,v); }catch(e){} } };
+  var C = (qs.get('c')||'').toUpperCase(), here = location.origin + location.pathname, g = new Garden($('#sky')), dans = [2,3,4,5,6,7,8,9];
+  if (location.hash.indexOf('#k=')===0 && C){ box.set('key-'+C, location.hash.slice(3)); box.set('mine', C); history.replaceState(null,'',location.pathname+location.search); }
+  function api(path, body){
+    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 9000);
+    return fetch('api/'+path, body ? {method:'POST', body:JSON.stringify(body), signal:c.signal} : {cache:'no-store', signal:c.signal}).then(function(r){ return r.json(); }).then(function(d){ if (!d.ok) throw d; return d; }).finally(function(){ clearTimeout(t); });
+  }
+  function num(n){ return n.toLocaleString('ko-KR'); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
+  function qr(text){ var q = new QR(-1,0); q.addData(text); q.make(); var n=q.getModuleCount(), d=''; for (var r=0;r<n;r++) for (var c=0;c<n;c++) if (q.isDark(r,c)) d+='M'+(c+2)+' '+(r+2)+'h1v1h-1z'; return '<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h'+(n+4)+'v'+(n+4)+'H0z"/><path fill="#22313F" d="'+d+'"/></svg>'; }
+  function why(e){ return e && e.reason==='no-garden' ? '그 코드의 꽃밭이 없어요. 코드를 다시 확인해 주세요.' : e && e.reason==='no-key' ? '이 기기에서는 선생님 메뉴를 열 수 없어요.' : '서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; }
+
+  /* ---------- 창 ---------- */
+  var layer = $('#layer');
+  function sheet(html, wide, keep){ layer.innerHTML = '<div class="modal"><div class="sheet'+(wide?' w':'')+'" role="dialog" aria-modal="true">'+(keep?'':'<button class="x" aria-label="닫기">×</button>')+html+'</div></div>'; var m = layer.firstChild; m.addEventListener('click', function(e){ if (!keep && (e.target===m || e.target.closest('.x'))) shut(); }); return m; }
+  function shut(){ layer.innerHTML = ''; }
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape' && layer.querySelector('.x')) shut(); });
+  function copy(text, b){ var old = b.textContent, done = function(){ b.textContent = '복사했어요'; setTimeout(function(){ b.textContent = old; }, 1500); }; navigator.clipboard ? navigator.clipboard.writeText(text).then(done, function(){ prompt('아래 주소를 복사해 주세요', text); }) : prompt('아래 주소를 복사해 주세요', text); }
+  function info(){ sheet('<h2>저장하는 정보</h2><h3>저장하는 것</h3><p>반 별명, 반 코드, 맞히고 틀린 구구단 개수, 들어온 시각, 기기마다 만든 임의 번호</p><h3>저장하지 않는 것</h3><p>이름, 학번, 사진, 연락처, 위치</p><h3>지우는 때</h3><p>들어온 시각과 임의 번호는 하루 지난 뒤 새 꽃밭을 만들 때 지워요. 1년 동안 쓰지 않은 꽃밭도 지워요. 선생님 메뉴에서 언제든 바로 지울 수 있어요.</p><h3>물어볼 곳</h3><p>이 주소를 알려 준 선생님께 물어보세요.</p>'); }
+
+  /* ---------- 첫 화면 ---------- */
+  function home(){
+    $('#home').hidden = false; g.setTotal(330, true);
+    var mine = box.get('mine'); if (mine){ var b = $('#hMine'); b.hidden = false; b.innerHTML = '우리 반 꽃밭 이어서 키우기<small>'+esc(box.get('name-'+mine)||mine)+'</small>'; b.onclick = function(){ location.href = '?c='+mine+'&tv=1'; }; }
+    $('#hInfo').onclick = info; $('#hSolo').onclick = function(){ $('#home').hidden = true; g.setTotal(0,true); play(true); };
+    $('#hJoin').onclick = function(){
+      var m = sheet('<h2>반 코드를 써 주세요</h2><p>선생님 화면에 있는 다섯 글자예요.</p><input id="f" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="반 코드"><p class="err"></p><button class="btn p">들어가기</button>'), f = m.querySelector('#f'), b = m.querySelector('.btn');
+      f.focus(); f.onkeydown = function(e){ if (e.key==='Enter') b.click(); };
+      b.onclick = function(){ var c = f.value.trim().toUpperCase(); if (c.length!==5){ m.querySelector('.err').textContent = '다섯 글자를 모두 써 주세요.'; return; } b.disabled = true; api('garden?c='+encodeURIComponent(c)).then(function(){ location.href = '?c='+c; }).catch(function(e){ b.disabled = false; m.querySelector('.err').textContent = why(e); }); };
+    };
+    $('#hMake').onclick = function(){
+      var m = sheet('<h2>꽃밭 이름을 정해 주세요</h2><p>학교 이름이나 학생 이름은 쓰지 마세요.</p><input id="f" maxlength="12" autocomplete="off" placeholder="예) 해바라기반" aria-label="꽃밭 이름"><p class="err"></p><button class="btn p">꽃밭 만들기</button>'), f = m.querySelector('#f'), b = m.querySelector('.btn');
+      f.focus(); f.onkeydown = function(e){ if (e.key==='Enter') b.click(); };
+      b.onclick = function(){ b.disabled = true; api('garden', {name:f.value}).then(function(d){ box.set('key-'+d.c, d.key); box.set('name-'+d.c, d.name); box.set('mine', d.c); location.href = '?c='+d.c+'&tv=1'; }).catch(function(e){ b.disabled = false; m.querySelector('.err').textContent = e && e.reason ? why(e) : '서버가 없는 곳에 올린 꽃밭이에요. 함께 키우려면 서버까지 배포해야 해요.'; }); };
+    };
+  }
+
+  /* ---------- 문제 풀기 ---------- */
+  function play(solo){
+    var id = box.get('id'), mine = 0, queue = [], sending = null, base = 0, last = 0, again = [], count = 0, cur = null, prev = '', lock = true, all = 0, gone = false, name = '';
+    if (!id){ id = ''; crypto.getRandomValues(new Uint8Array(12)).forEach(function(b){ id += (b%36).toString(36); }); box.set('id', id); }
+    $('#play').hidden = false; document.body.style.background = '#7FA93F'; ['btn-green','btn-pink'].forEach(function(n){ new Image().src = 'art/'+n+'.webp'; }); fitSky(); window.addEventListener('resize', fitSky);
+    function fitSky(){ var side = innerHeight<=480 && innerWidth/innerHeight>=1.1, s = $('#sky').style; s.width = side ? '50%' : '100%'; s.height = side ? '100%' : (innerWidth/innerHeight>=1.1 ? '62%' : '54%'); }
+    function good(a){ return a.filter(function(x){ return x[2]; }).length; }
+    function draw(quiet){ var t = Math.max(all, base + good(queue) + (sending ? good(sending) : 0)); all = t; g.setTotal(Math.floor(t/PER), quiet); $('#pTotal').textContent = (solo ? '내 꽃밭 ' : (name||'우리 반')+' ')+num(Math.floor(t/PER))+'송이'; $('#pMine').textContent = '내가 맞힌 문제 '+num(mine)+'개'; petals(); }
+    function petals(){ var full = mine && mine%PER===0, on = full ? PER : mine%PER, f = Math.round(on/PER*5), p = $('#petal'); p.firstChild.style.backgroundPosition = f*20+'% 0'; p.lastChild.textContent = full ? '꽃이 피었어요!' : on+' / '+PER; p.classList.toggle('done', !!full); if (p.n!==mine && mine && !full){ p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } p.n = mine; }
+    function take(d, quiet){ if (d.total < base){ all = 0; g.setTotal(0,true); } base = d.total; name = d.name; dans = d.dans; $('#pNet').hidden = true; draw(quiet); }
+    function send(){
+      if (solo || sending || gone) return; if (!queue.length && Date.now()-last < 9000) return; last = Date.now();
+      sending = queue.splice(0,20); var had = sending;
+      api('plant', {c:C, id:id, r:sending}).then(function(d){ sending = null; take(d); }).catch(function(e){ sending = null; if (e && e.reason==='no-garden'){ gone = true; sheet('<h2>꽃밭이 닫혔어요</h2><p>선생님께 새 코드를 물어보세요.</p>',false,true); return; } queue = had.concat(queue); $('#pNet').hidden = false; });
+    }
+    function next(){
+      count++; var due = again.length && again[0].at<=count ? again.shift() : null, a, b, t = 0;
+      if (due){ a = due.a; b = due.b; } else do { a = dans[Math.floor(Math.random()*dans.length)]; b = 1+Math.floor(Math.random()*9); } while ((a+'x'+b)===prev && ++t<20);
+      prev = a+'x'+b; cur = {a:a,b:b}; var ans = a*b, set = [ans], near = [a*(b+1),a*(b-1),a*(b+2),a*(b-2),(a+1)*b,(a-1)*b,ans+1,ans+10].filter(function(x){ return x>0; });
+      near = near.slice(0,4).sort(function(){ return Math.random()-.5; }).concat(near.slice(4)); near.forEach(function(x){ if (set.length<4 && set.indexOf(x)<0) set.push(x); });
+      set.sort(function(){ return Math.random()-.5; }); $('#q').textContent = a+' × '+b; $('#ans').innerHTML = set.map(function(x){ return '<button>'+x+'</button>'; }).join(''); lock = false;
+    }
+    $('#ans').addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b || lock) return; lock = true; var ok = +b.textContent===cur.a*cur.b; queue.push([cur.a,cur.b,ok?1:0]);
+      if (ok){ mine++; b.classList.add('ok'); if (solo) base++, queue = []; draw(); setTimeout(next, 420); }
+      else { b.classList.add('no'); again.push({a:cur.a,b:cur.b,at:count+3}); if (solo) queue = []; setTimeout(explain, 350); }
+    });
+    function explain(){
+      var a = cur.a, b = cur.b, n = a*b, one = Array(a+1).join(pic(KINDS[(a+b)%KINDS.length])); $('#whyT').innerHTML = a+' × '+b+' = <em>'+n+'</em> · '+a+'개씩 '+b+'묶음';
+      $('#whyS').innerHTML = Array(b+1).join('<span>'+one+'</span>'); var w = $('#why'); w.hidden = false; $('.quiz').classList.add('ex'); for (var z=44; z>=9; z-=2){ $('#whyS').style.setProperty('--a', z+'px'); if (w.scrollHeight<=w.clientHeight+1 && $('#whyS').scrollWidth<=$('#whyS').clientWidth+1) break; } var k = $('#whyOk'); k.disabled = true; setTimeout(function(){ k.disabled = false; }, 1500);
+    }
+    $('#whyOk').onclick = function(){ $('#why').hidden = true; $('.quiz').classList.remove('ex'); next(); };
+    function begin(){ if (!solo) draw(true); else draw(true); next(); if (!solo){ last = 0; send(); setInterval(function(){ if (!document.hidden) send(); }, 2500); document.addEventListener('visibilitychange', function(){ if (document.hidden && queue.length && !sending){ var r = queue.splice(0,20); base += good(r); fetch('api/plant',{method:'POST',keepalive:true,body:JSON.stringify({c:C,id:id,r:r})}).catch(function(){ base -= good(r); queue = r.concat(queue); }); } }); } }
+    if (solo) return begin();
+    api('garden?c='+C).then(function(d){ take(d,true);
+      begin();
+    }).catch(function(e){ var m = sheet('<h2>들어가지 못했어요</h2><p>'+why(e)+'</p><button class="btn p">처음 화면으로 가기</button>',false,true); m.querySelector('.btn').onclick = function(){ location.href = here; }; });
+  }
+
+  /* ---------- TV 화면 ---------- */
+  function hud(name, total, today, who){
+    var i, first = !$('#tName').textContent; g.setTotal(Math.floor(total/PER), first); i = g.info(); $('#tName').textContent = name+' · '+i.village+'번째 마을'; $('#tTotal').textContent = num(Math.floor(total/PER));
+    var goal = i.next ? i.n+i.next.left : Garden.VILLAGE, from = 0; Garden.STEPS.forEach(function(s){ if (s[0]<=i.n) from = s[0]; });
+    $('#tBar').style.width = (i.next ? (i.n-from)/(goal-from)*100 : 100)+'%'; $('#tNext').textContent = i.next ? num(i.next.left)+'송이 더 피우면 '+i.next.name : '꽃밭을 가득 채웠어요!'; $('#tToday').textContent = '오늘 맞힌 문제 '+num(today)+'개'; $('#tWho').textContent = who ? who+'명이 함께해요' : 'QR을 찍고 들어와요';
+  }
+  function has(w){ var c = w.charCodeAt(w.length-1); return c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28 ? '이' : '가'; }
+  g.onunlock = function(n){ if ($('#tv').hidden) return; var o = $('#opened'); o.innerHTML = pic('tulip')+'<span>'+n+has(n)+' 생겼어요!</span>'+pic('sunflower'); o.classList.add('on'); clearTimeout(o.t); o.t = setTimeout(function(){ o.classList.remove('on'); }, 3200); };
+  function tv(){
+    $('#tv').hidden = false; var url = here+'?c='+C, key = box.get('key-'+C), moved = Date.now(), was = -1, name = '';
+    $('#tQr').innerHTML = qr(url); $('#tCode').textContent = C; $('#tTeach').hidden = !key;
+    function look(){
+      if (document.hidden) return setTimeout(look, 1500);
+      api('garden?c='+C).then(function(d){ name = d.name; box.set('name-'+C, name); if (d.total<was){ g.setTotal(0,true); g.pops = []; } if (d.total!==was) moved = Date.now(); was = d.total; hud(d.name, d.total, d.today, d.friends); setTimeout(look, Date.now()-moved<90000 ? 2000 : 6000); })
+      .catch(function(e){ if (e && e.reason==='no-garden'){ if (box.get('mine')===C) box.set('mine',null); var m = sheet('<h2>꽃밭이 없어요</h2><p>'+why(e)+'</p><button class="btn p">처음 화면으로 가기</button>',false,true); m.querySelector('.btn').onclick = function(){ location.href = here; }; return; } $('#tToday').textContent = '다시 연결하고 있어요'; setTimeout(look, 4000); });
+    }
+    look();
+    $('#tBig').onclick = function(){ sheet('<h2>QR을 찍고 들어오세요</h2><div class="bigqr">'+qr(url)+'</div><div class="bigcode">'+C+'</div>'); };
+    $('#tFull').onclick = function(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+    $('#tTeach').onclick = function(){ api('teacher',{c:C,key:key,action:'stats'}).then(teach).catch(function(e){ sheet('<h2>열지 못했어요</h2><p>'+why(e)+'</p>'); }); };
+    function teach(d){
+      var f = {}, on = d.dans.slice(), hard = d.facts.filter(function(x){ return x.miss>0; }).sort(function(a,b){ return b.miss-a.miss || b.miss/(b.ok+b.miss)-a.miss/(a.ok+a.miss); }).slice(0,6); d.facts.forEach(function(x){ f[x.f]=x; });
+      var heat = '<span></span>'; for (var j=1;j<10;j++) heat += '<span>'+j+'</span>'; for (var a=2;a<10;a++){ heat += '<span>'+a+'단</span>'; for (var b=1;b<10;b++){ var x = f[a*10+b], n = x ? x.ok+x.miss : 0, r = n ? x.miss/n : 0; heat += '<span class="c"'+(n ? ' style="background:'+(r===0?'#D3F9D8':'hsl('+(40-40*Math.min(1,r*1.6))+' 100% '+(86-r*22)+'%)')+'"' : '')+' title="맞힘 '+(x?x.ok:0)+', 틀림 '+(x?x.miss:0)+'">'+(n ? Math.round((1-r)*100) : '')+'</span>'; } }
+      var m = sheet('<h2>선생님 메뉴</h2><h3>많이 틀린 구구단</h3>'+(hard.length ? '<div class="hard">'+hard.map(function(x){ return '<span>'+Math.floor(x.f/10)+' × '+x.f%10+' · '+x.miss+'번</span>'; }).join('')+'</div>' : '<p>아직 틀린 문제가 없어요.</p>')+'<h3>맞힌 비율 (%)</h3><div class="heat">'+heat+'</div><h3>연습할 단 고르기</h3><div class="dans">'+[2,3,4,5,6,7,8,9].map(function(n){ return '<button data-d="'+n+'"'+(on.indexOf(n)>=0?' class="on"':'')+'>'+n+'단</button>'; }).join('')+'</div><p id="dMsg">누르면 바로 바뀌어요.</p><h3>다른 기기에서 열기</h3><div class="row"><button class="btn g" id="cStu">학생 주소 복사하기</button><button class="btn g" id="cTea">선생님 주소 복사하기</button></div><p>선생님 주소를 가진 사람은 꽃밭을 지울 수 있어요. 학생에게 보내지 마세요.</p><h3>정리하기</h3><div class="row"><button class="btn g" data-do="reset">처음부터 다시 키우기</button><button class="btn g" data-do="delete">꽃밭 지우기</button></div>', true);
+      m.querySelector('#cStu').onclick = function(){ copy(url,this); }; m.querySelector('#cTea').onclick = function(){ copy(url+'&tv=1#k='+key,this); };
+      m.querySelector('.dans').onclick = function(e){ var b = e.target.closest('[data-d]'); if (!b) return; var n = +b.dataset.d, i = on.indexOf(n), next = on.slice(); i<0 ? next.push(n) : next.splice(i,1); if (!next.length){ $('#dMsg').textContent = '한 단은 꼭 남겨 주세요.'; return; } on = next; b.classList.toggle('on', i<0); api('teacher',{c:C,key:key,action:'dans',dans:on}).then(function(){ $('#dMsg').textContent = '바꿨어요. 학생 화면에는 몇 초 뒤에 나와요.'; }).catch(function(e){ $('#dMsg').textContent = why(e); }); };
+      m.querySelectorAll('[data-do]').forEach(function(b){ b.onclick = function(){ if (!b.sure){ b.sure = 1; b.textContent = '한 번 더 누르면 지워요'; b.style.background = '#FFE3E3'; return; } b.disabled = true; api('teacher',{c:C,key:key,action:b.dataset.do}).then(function(){ if (b.dataset.do==='delete'){ box.set('mine',null); box.set('key-'+C,null); box.set('name-'+C,null); location.href = here; } else { shut(); location.reload(); } }).catch(function(e){ b.disabled = false; b.textContent = why(e); }); }; });
+    }
+  }
+  /* 서버 없이 보여 주는 시범 화면 (?demo=1) */
+  function demo(){ $('#tv').hidden = false; $('#tJoin').hidden = $('#tMenu').hidden = true; var n = 0; g.ready.then(function(){ hud('해바라기반',0,0,0); setInterval(function(){ if (document.hidden) return; n = Math.min(1190, n + (n<20 ? 1 : n<80 ? 3 : 9)); hud('해바라기반',n*PER,n*PER,9); }, 400); }); }
+
+  if (qs.get('demo')) demo(); else if (C && qs.get('tv')) tv(); else if (C) play(false); else home();
+})();
+</script>
+</body>
+</html>

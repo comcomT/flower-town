@@ -1,0 +1,14 @@
+{
+  "name": "flower-town",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-16",
+  "workers_dev": true,
+
+  // ▼ 꽃밭을 모아 두는 데이터베이스예요. 배포할 때 저절로 만들어져요.
+  "d1_databases": [{ "binding": "DB", "database_name": "flower-town-db" }],
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}
